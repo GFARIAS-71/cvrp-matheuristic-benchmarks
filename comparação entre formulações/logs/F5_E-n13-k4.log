@@ -1,0 +1,84 @@
+
+Gurobi 13.0.3 (win64) logging started Wed Oct 14 22:28:19 2026
+
+Set parameter LogFile to value "logs\F5_E-n13-k4.log"
+Set parameter Seed to value 0
+Set parameter TimeLimit to value 3.5999990608999506e+03
+Set parameter LazyConstraints to value 1
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (win64 - Windows 10.0 (19045.2))
+
+CPU model: Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz, instruction set [SSE2|AVX|AVX2]
+Thread count: 6 physical cores, 12 logical processors, using up to 12 threads
+
+Non-default parameters:
+TimeLimit  3.5999990608999506e+03
+LogToConsole  0
+LazyConstraints  1
+
+Optimize a model with 13 rows, 78 columns and 156 nonzeros (Min)
+Model fingerprint: 0xa22bef80
+Model has 78 linear objective coefficients
+Variable types: 0 continuous, 78 integer (66 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 1e+00]
+  Objective range  [5e+00, 5e+01]
+  Bounds range     [1e+00, 2e+00]
+  RHS range        [2e+00, 8e+00]
+
+Presolve time: 0.00s
+Presolved: 13 rows, 78 columns, 156 nonzeros
+Variable types: 0 continuous, 78 integer (66 binary)
+
+Root relaxation: objective 2.260000e+02, 12 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0  226.00000    0    -          -  226.00000      -     -    0s
+     0     0  234.00000    0    -          -  234.00000      -     -    0s
+     0     0  235.00000    0    -          -  235.00000      -     -    0s
+     0     0  235.00000    0    8          -  235.00000      -     -    0s
+     0     0  236.00000    0    -          -  236.00000      -     -    0s
+     0     0  237.00000    0    -          -  237.00000      -     -    0s
+     0     0  237.20000    0   17          -  237.20000      -     -    0s
+     0     0  238.00000    0    -          -  238.00000      -     -    0s
+     0     0  238.00000    0    -          -  238.00000      -     -    0s
+     0     0  238.25000    0   16          -  238.25000      -     -    0s
+     0     0  239.00000    0   14          -  239.00000      -     -    0s
+     0     0  239.00000    0   18          -  239.00000      -     -    0s
+     0     0  239.00000    0   18          -  239.00000      -     -    0s
+     0     0  239.00000    0   15          -  239.00000      -     -    0s
+H    0     0                     247.0000000  239.00000  3.24%     -    0s
+     0     0  239.00000    0   16  247.00000  239.00000  3.24%     -    0s
+     0     0  239.00000    0   14  247.00000  239.00000  3.24%     -    0s
+     0     0  239.00000    0   14  247.00000  239.00000  3.24%     -    0s
+     0     0  239.00000    0   17  247.00000  239.00000  3.24%     -    0s
+     0     0  239.00000    0   15  247.00000  239.00000  3.24%     -    0s
+     0     0  239.00000    0   19  247.00000  239.00000  3.24%     -    0s
+     0     0  239.00000    0   19  247.00000  239.00000  3.24%     -    0s
+     0     0  239.00000    0   21  247.00000  239.00000  3.24%     -    0s
+     0     0  239.50000    0   12  247.00000  239.50000  3.04%     -    0s
+     0     0  239.50000    0   12  247.00000  239.50000  3.04%     -    0s
+     0     0  239.50000    0   12  247.00000  239.50000  3.04%     -    0s
+     0     0  240.00000    0   17  247.00000  240.00000  2.83%     -    0s
+     0     0  240.33333    0   21  247.00000  240.33333  2.70%     -    0s
+     0     0  240.37500    0   22  247.00000  240.37500  2.68%     -    0s
+     0     0  240.50000    0   21  247.00000  240.50000  2.63%     -    0s
+     0     0  240.50000    0   21  247.00000  240.50000  2.63%     -    0s
+     0     0  240.50000    0   12  247.00000  240.50000  2.63%     -    0s
+     0     2  240.50000    0   12  247.00000  240.50000  2.63%     -    0s
+
+Cutting planes:
+  MIR: 2
+  Zero half: 4
+  Mod-K: 4
+
+Explored 41 nodes (293 simplex iterations) in 0.07 seconds (0.02 work units)
+Thread count was 12 (of 12 available processors)
+
+Solution count 1: 247 
+
+Optimal solution found (tolerance 1.00e-04)
+Best objective 2.470000000000e+02, best bound 2.470000000000e+02, gap 0.0000%
+
+User-callback calls 342, time in user-callback 0.00 sec
