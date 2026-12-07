@@ -1,0 +1,117 @@
+\section{Metodologia}\label{sec:metodologia}
+
+O trabalho foi conduzido em dois estudos computacionais encadeados. O primeiro compara cinco formulações exatas e duas heurísticas construtivas em instâncias de porte crescente, com o objetivo de identificar a formulação mais adequada para servir de base a um método híbrido. O segundo usa a formulação escolhida dentro de uma matheurística de restrição de arestas e compara três operadores de vizinhança entre si e com a resolução direta do modelo completo.
+
+\subsection{Definição do problema}\label{sec:problema}
+
+Seja $G=(V,E)$ um grafo completo e não direcionado, em que $V=\{0,1,\dots,n\}$, o vértice $0$ representa o depósito e $V_c=\{1,\dots,n\}$ o conjunto de clientes. Cada cliente $i\in V_c$ tem demanda $q_i>0$, e cada aresta $\{i,j\}\in E$ tem custo $c_{ij}=c_{ji}\ge 0$. Uma frota homogênea de exatamente $K$ veículos, cada um com capacidade $Q$, parte do depósito e retorna a ele. O CVRP consiste em determinar $K$ rotas que atendam cada cliente exatamente uma vez, sem que a demanda total de uma rota exceda $Q$, minimizando o custo total. Nas versões orientadas das formulações, usa-se o conjunto de arcos $A=\{(i,j): i,j\in V, i\ne j\}$. Em todas as instâncias deste estudo, os custos seguem a convenção \texttt{EUC\_2D} da CVRPLIB (distância euclidiana arredondada ao inteiro mais próximo), e $K$ é fixado no valor indicado pela própria instância.
+
+\subsection{Formulações exatas comparadas}\label{sec:formulacoes}
+
+\paragraph{F1 -- MTZ \emph{lifted}.} Usa variáveis binárias $x_{ij}$ nos arcos e variáveis contínuas $u_i$ que representam a carga acumulada ao deixar o cliente $i$~\cite{miller1960,kara2004}:
+\begin{align}
+\min\ & \textstyle\sum_{(i,j)\in A} c_{ij}x_{ij} \\
+\text{s.a.}\ & \textstyle\sum_{j\ne i} x_{ij} = \sum_{j\ne i} x_{ji} = 1 && \forall i\in V_c \label{eq:grau-orient}\\
+& \textstyle\sum_{j\in V_c} x_{0j} = \sum_{j\in V_c} x_{j0} = K \label{eq:grau-dep}\\
+& u_i - u_j + Q x_{ij} + (Q-q_i-q_j)x_{ji} \le Q - q_j && \forall i,j\in V_c,\ i\ne j\\
+& q_i \le u_i \le Q,\quad x_{ij}\in\{0,1\}.
+\end{align}
+
+\paragraph{F2 -- fluxo de uma mercadoria.} Substitui $u_i$ por variáveis de fluxo $f_{ij}\ge 0$ que indicam a carga transportada no arco $(i,j)$, na versão de coleta (o veículo sai vazio e acumula $q_i$ em cada visita)~\cite{gavish1978,gouveia1995}. Além de~\eqref{eq:grau-orient}--\eqref{eq:grau-dep}, impõe a conservação $\sum_{j} f_{ij} - \sum_{j} f_{ji} = q_i$ para todo $i\in V_c$ e o acoplamento forte $q_i x_{ij}\le f_{ij}\le (Q-q_j)x_{ij}$.
+
+\paragraph{F3 -- fluxo de duas mercadorias.} Formulação de Baldacci, Hadjiconstantinou e Mingozzi~\cite{baldacci2004}, usada como base da matheurística e por isso apresentada em detalhe. O grafo é estendido com uma cópia $n+1$ do depósito, de forma que cada rota corresponde a um caminho entre $0$ e $n+1$. Seja $\bar V=V\cup\{n+1\}$ e $\bar E$ o conjunto de arestas entre clientes, entre $0$ e cada cliente e entre cada cliente e $n+1$ (a aresta $\{0,n+1\}$ é omitida, pois $K$ é fixo), com $c_{i,n+1}=c_{0i}$. Para cada aresta há uma variável binária $x_{ij}$ e, para cada orientação, uma variável contínua $y_{ij}$: ao percorrer a aresta de $i$ para $j$, $y_{ij}$ é a carga a bordo e $y_{ji}$ é a capacidade livre, de modo que $y_{ij}+y_{ji}=Q$.
+\begin{align}
+\min\ & \textstyle\sum_{\{i,j\}\in \bar E} c_{ij}x_{ij} \label{eq:f3-obj}\\
+\text{s.a.}\ & \textstyle\sum_{j:\{i,j\}\in\bar E} x_{ij} = 2 && \forall i\in V_c \label{eq:f3-grau}\\
+& \textstyle\sum_{j\in V_c} x_{0j} = \sum_{j\in V_c} x_{j,n+1} = K \label{eq:f3-dep}\\
+& \textstyle\sum_{j} (y_{ji}-y_{ij}) = 2q_i && \forall i\in V_c \label{eq:f3-fluxo}\\
+& \textstyle\sum_{j\in V_c} y_{0j} = \sum_{i\in V_c} q_i,\quad \sum_{j\in V_c} y_{j0} = KQ - \sum_{i\in V_c} q_i \label{eq:f3-totais}\\
+& \textstyle\sum_{j\in V_c} y_{n+1,j} = KQ \nonumber\\
+& y_{ij}+y_{ji} = Q\,x_{ij} && \forall \{i,j\}\in\bar E \label{eq:f3-acopl}\\
+& q_j x_{ij} \le y_{ij} \le (Q-q_i)\,x_{ij} && \forall (i,j):\{i,j\}\in\bar E \label{eq:f3-limites}\\
+& x_{ij}\in\{0,1\},\ y_{ij}\ge 0. \label{eq:f3-dom}
+\end{align}
+As restrições~\eqref{eq:f3-grau}--\eqref{eq:f3-dep} são de grau; \eqref{eq:f3-fluxo} garante que cada cliente consome sua demanda; \eqref{eq:f3-totais} fixa os fluxos que saem do depósito e de sua cópia; \eqref{eq:f3-acopl} liga os fluxos às arestas escolhidas; e~\eqref{eq:f3-limites} são limites reforçados que, junto com $q_i>0$, eliminam subciclos desconectados do depósito. O modelo tem $|\bar E|=n(n-1)/2+2n$ variáveis binárias e o dobro de variáveis contínuas.
+
+\paragraph{F4 -- fluxo de múltiplas mercadorias (MCF2b).} Formulação de Letchford e Salazar-González~\cite{letchford2015}, considerada pelos autores a mais forte de tamanho polinomial baseada em fluxos. Para cada cliente $k$ há duas mercadorias: $f^k_{ij}=1$ se o arco $(i,j)$ é usado no caminho do depósito até $k$ e $g^k_{ij}=1$ se é usado no caminho de $k$ de volta ao depósito. As restrições acoplam $f^k_{ij}+g^k_{ij}\le x_{ij}$ e impõem a capacidade fortalecida $\sum_{k\ne i,j} q_k(f^k_{ij}+g^k_{ij})\le (Q-q_i-q_j)x_{ij}$. O preço da força é o tamanho: cerca de $2n^3$ variáveis de fluxo.
+
+\paragraph{F5 -- dois índices com cortes de capacidade.} Modelo simétrico com uma variável por aresta ($x_{0j}\in\{0,1,2\}$ para permitir rotas com um único cliente), restrições de grau e as desigualdades de capacidade arredondada (RCC) $\sum_{e\in\delta(S)}x_e\ge 2\lceil q(S)/Q\rceil$ para todo $S\subseteq V_c$~\cite{lysgaard2004}. Como as RCC são em número exponencial, foram adicionadas como restrições preguiçosas (\emph{lazy constraints}) em um \emph{callback} do Gurobi, separadas apenas em soluções inteiras: cada componente conexa do grafo-suporte sem o depósito que forme um subciclo ou exceda a capacidade gera um corte. Não foi implementada a separação em soluções fracionárias.
+
+\paragraph{Heurísticas de referência (F6 e F7).} F6 é a heurística de economias de Clarke e Wright~\cite{clarke1964}, em versão paralela, seguida de um ajuste que dissolve ou divide rotas até chegar a exatamente $K$, para resolver o mesmo problema das formulações exatas. F7 aplica a F6 uma busca local intrarrota com os movimentos 2-opt~\cite{croes1958} e Or-opt~\cite{or1976}, com aceitação da primeira melhora.
+
+A Tabela~\ref{tab:tamanho} resume o tamanho assintótico de cada modelo.
+
+\begin{table}[t]
+\centering
+\caption{Ordem de grandeza do número de variáveis e restrições das formulações exatas.}\label{tab:tamanho}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Formulação & Variáveis & Restrições & Observação \\
+\midrule
+F1 (MTZ \emph{lifted}) & $O(n^2)$ & $O(n^2)$ & relaxação mais fraca \\
+F2 (uma mercadoria) & $O(n^2)$ & $O(n^2)$ & $\approx 2n^2$ variáveis \\
+F3 (duas mercadorias) & $O(n^2)$ & $O(n^2)$ & $\approx 1{,}5n^2$ variáveis \\
+F4 (MCF2b) & $O(n^3)$ & $O(n^3)$ & $\approx 2n^3$ variáveis \\
+F5 (dois índices + RCC) & $O(n^2)$ & exponencial & cortes sob demanda \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Protocolo do estudo de formulações}\label{sec:protocolo1}
+
+Foram usadas nove instâncias da CVRPLIB~\cite{cvrplib}, das famílias E~\cite{christofides1969} e M~\cite{christofides1979}, escolhidas para formar uma escada aproximadamente geométrica no número de clientes: E-n13-k4, E-n22-k4, E-n33-k4, E-n51-k5, E-n76-k7, E-n101-k8, M-n121-k7, M-n151-k12 e M-n200-k16 ($n$ de 12 a 199). As instâncias foram classificadas em pequenas ($n\le 35$), médias ($36\le n\le 100$) e grandes ($n>100$). Cada par (método, instância) recebeu um limite de 3.600~s, que inclui o tempo de construção do modelo. Nenhuma solução inicial foi fornecida ao solver. Para evitar falta de memória, modelos com mais de cinco milhões de variáveis estimadas não foram construídos. Toda solução retornada foi validada de forma independente (cobertura dos clientes, capacidade, número de rotas e custo recalculado).
+
+O limitante da relaxação linear foi lido do registro (\emph{log}) do Gurobi, como o valor da relaxação no nó raiz após o pré-processamento. Por isso ele pode ser ligeiramente mais forte que a relaxação linear teórica da formulação.
+
+\subsection{Escolha da formulação F3}\label{sec:escolha}
+
+A F3 foi escolhida como base da matheurística por ter sido a formulação exata de melhor desempenho na instância de 50 clientes (E-n51-k5), considerando tempo de execução e gap final. Nessa instância, a F3 provou a otimalidade em 86,7~s, contra 327,7~s da F2. A F1 terminou o limite de uma hora com gap de 8,1\%, a F4 não concluiu nem a relaxação do nó raiz e a F5 não encontrou solução viável. Além disso, entre 75 e 120 clientes a F3 obteve os melhores limitantes inferiores, e foi a única a alcançar o custo da melhor solução conhecida de M-n121-k7, ainda que sem provar a otimalidade. Os resultados completos estão na Seção~\ref{sec:res-formulacoes}.
+
+\subsection{Matheurística de restrição de arestas}\label{sec:matheuristica}
+
+A matheurística segue o princípio da busca adaptativa baseada em cliques de Nepomuceno, Henriques e Barroso~\cite{nepomuceno2027}: a cada iteração, resolve-se a mesma formulação F3 sobre um subgrafo $\bar E'\subseteq\bar E$. Todos os clientes, a capacidade $Q$ e o número $K$ de veículos permanecem no modelo; a vizinhança restringe apenas as arestas disponíveis. Como $\bar E'$ sempre contém as arestas da melhor solução conhecida $s^*$, o subproblema tem ao menos uma solução viável com custo $c(s^*)$, mas nenhuma solução inicial é fornecida ao solver. O Algoritmo~\ref{alg:mh} resume o procedimento, detalhado a seguir.
+
+\begin{algorithm}[t]
+\caption{Matheurística baseada na F3 com operador de vizinhança $\mathcal{O}\in\{\text{CLQ},\text{CAD},\text{ROT}\}$.}\label{alg:mh}
+\begin{algorithmic}[1]
+\Require instância do CVRP, operador $\mathcal{O}$, orçamento de 3.600~s
+\State $s^* \gets$ melhor solução Fisher--Jaikumar (até 8 tentativas), refinada por busca local
+\State $\mathcal{S}\gets\{s^*\}$;\quad $\kappa\gets\kappa_0(\mathcal{O})$
+\While{houver tempo}
+  \State escolher um cliente semente $v$ (sorteio sem reposição)
+  \State $C\gets\mathcal{O}(v,\kappa,s^*)$ \Comment{clientes livres}
+  \State $\bar E'\gets$ arestas de $\mathcal{S}$ $\cup$ arestas induzidas por $C$ e sua fronteira
+  \State resolver a F3 restrita a $\bar E'$ por até 30~s; obter o gap $g$ e até 5 soluções distintas $L$
+  \State aplicar a busca local a cada solução de $L$
+  \State $s^*\gets\arg\min\{c(s): s\in L\cup\{s^*\}\}$
+  \State \textbf{se} $L\ne\emptyset$ \textbf{então} $\mathcal{S}\gets\{s^*\}\cup L$ (no máximo 6 soluções)
+  \State \textbf{se} houve solução e $g\le 1\%$ \textbf{então} $\kappa\gets\min(\kappa+1,\kappa_{\max})$ \textbf{senão} $\kappa\gets\max(\kappa-1,\kappa_{\min})$
+\EndWhile
+\State \Return $s^*$
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Solução inicial.} Usou-se uma variante \emph{multi-start} da heurística de Fisher e Jaikumar~\cite{fisher1981}. Em cada tentativa, $K$ clientes sementes são escolhidos por varredura angular a partir de um ângulo inicial sorteado. Um problema de atribuição generalizada (GAP), resolvido pelo Gurobi com até 10~s, atribui os clientes às sementes respeitando a capacidade, com custo de atribuição $a_{ik}=c_{0i}+c_{i,s_k}-c_{0,s_k}$. Cada grupo vira uma rota por inserção mais barata e é refinado por 2-opt e Or-opt. Após até oito tentativas, a melhor solução passa pela busca local completa descrita a seguir. Toda a inicialização é limitada a 180~s.
+
+\paragraph{Busca local.} Estratégia de primeira melhora com os movimentos, nesta ordem: 2-opt intrarrota, Or-opt (trechos de 1 a 3 clientes), inserção de um cliente em outra rota, troca de clientes entre rotas e 2-opt$^*$~\cite{potvin1995}. Só são aceitos movimentos que reduzem estritamente o custo e preservam a capacidade e as $K$ rotas.
+
+\paragraph{Operadores de vizinhança.} Dado um cliente semente $v$ e o tamanho $\kappa$ da vizinhança, cada operador define o conjunto $C$ de clientes livres:
+\begin{itemize}
+\item \textbf{CLQ (clique)}: adapta ao CVRP o clique de~\cite{nepomuceno2027}. Começa com $C=\{v\}$ e sorteia os demais $\kappa-1$ clientes sem reposição, com probabilidade proporcional a $\exp(-c_{vi}/\tau)$, em que $\tau$ é a mediana das distâncias positivas de $v$ aos candidatos. Os clientes próximos de $v$ são favorecidos, mas não obrigatórios.
+\item \textbf{CAD (cadeias)}: seleciona um trecho consecutivo de até $\lceil\kappa/2\rceil$ clientes da rota de $v$, centrado em $v$, e completa $C$ com trechos consecutivos de outras rotas, começando pelas rotas e pelos clientes mais próximos de $v$.
+\item \textbf{ROT (rotas)}: seleciona a rota $R_v$ que contém $v$ e as $\kappa-1$ rotas $B$ mais próximas dela segundo $d(R_v,B)=\frac{1}{|R_v|}\sum_{i\in R_v}\min_{j\in B}c_{ij}$. Todos os clientes dessas rotas ficam livres. Aqui $\kappa$ conta rotas, e não clientes.
+\end{itemize}
+Para CLQ e CAD, $\kappa$ começa em 3 e varia entre 3 e 60 clientes; para ROT, começa em 2 e varia entre 2 e 12 rotas (limitado por $K$).
+
+\paragraph{Subgrafo.} Para cada solução de $\mathcal{S}$, define-se a fronteira de $C$: o depósito e os clientes imediatamente anteriores ou posteriores a algum cliente livre na rota, que não pertencem a $C$. O conjunto de arestas permitidas é a união de: (i)~todas as arestas das soluções de $\mathcal{S}$; (ii)~as arestas entre clientes livres; (iii)~as arestas entre clientes livres e a fronteira; (iv)~as arestas entre vértices da fronteira; e (v)~as arestas entre clientes livres e o depósito. Cada aresta depósito--cliente é representada no grafo estendido pelas duas arestas $\{0,i\}$ e $\{i,n+1\}$.
+
+\paragraph{Subproblema e adaptação de $\kappa$.} Cada subproblema é resolvido por até 30~s, com o \emph{pool} de soluções do Gurobi ativado (\texttt{PoolSearchMode}=1 e \texttt{PoolSolutions}=20). Até cinco soluções distintas de menor custo são extraídas, refinadas pela busca local e usadas para atualizar $s^*$ e o conjunto $\mathcal{S}$. Como em~\cite{nepomuceno2027}, o tamanho da vizinhança é ajustado pelo gap do subproblema: se houve solução e o gap foi de no máximo 1\%, o subproblema foi ``fácil'' e $\kappa$ cresce; caso contrário, $\kappa$ diminui.
+
+\subsection{Protocolo do estudo de operadores}\label{sec:protocolo2}
+
+Foram comparados quatro métodos: FULL, que resolve a F3 completa com o Gurobi, e as matheurísticas com cada operador (CLQ, CAD e ROT). As instâncias foram X-n280-k17, X-n303-k21 e X-n401-k29, da família X~\cite{uchoa2017}, de 279 a 400 clientes. Cada execução teve um orçamento de 3.600~s de tempo de parede ativo, que inclui a solução inicial, a construção dos modelos e a busca local. A melhor solução conhecida (BKS) foi usada apenas como referência de qualidade, e não como critério de parada. A qualidade é medida pelo desvio percentual em relação à BKS, $100\,(c(s^*)-\text{BKS})/\text{BKS}$. Todas as execuções usaram a mesma semente aleatória (42). No estudo de formulações, o Gurobi usou a semente 0.
+
+\subsection{Ambiente computacional}\label{sec:ambiente}
+
+Os dois estudos foram executados em um notebook com processador Intel Core i7 de 10ª geração e 7,87~GiB de memória RAM, com Windows~10, Python~3.12 e Gurobi Optimizer~13.0.3~\cite{gurobi} (licença acadêmica). O número de \emph{threads} do Gurobi ficou a critério do próprio solver, e os demais parâmetros foram mantidos no padrão; no estudo de operadores, a tolerância de gap foi fixada em zero. As execuções foram sequenciais, uma de cada vez.

@@ -1,0 +1,11 @@
+# Arquivos auxiliares de compilação do LaTeX
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+DescriptionTexts.txt
+scripts/__pycache__/
