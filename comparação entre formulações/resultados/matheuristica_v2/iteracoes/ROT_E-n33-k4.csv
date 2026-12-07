@@ -1,4 +1,0 @@
-iteracao,t,operador,kappa,clientes_livres,arestas_originais,arestas_estendidas,num_vars,num_constrs,tempo_construcao,tempo_solver,status_sub,gap_sub,sol_count,ub_antes,melhor_milp,melhor_sub,tempo_busca_local,ub_depois,melhorou,novas_solucoes,tamanho_pool
-1,0.195,ROT,2,15,139,158,474,859,0.023,0.148,OPTIMAL,0.0,2,848.0,848.0,844.0,0.003,844.0,True,2,2
-2,1.532,ROT,3,23,309,334,1002,1739,0.048,1.287,OPTIMAL,0.0,4,844.0,838.0,838.0,0.003,838.0,True,3,3
-3,31.691,ROT,4,32,528,560,1680,2869,0.084,30.032,TIME_LIMIT,0.005988023952095809,10,838.0,835.0,835.0,0.007,835.0,True,3,3
