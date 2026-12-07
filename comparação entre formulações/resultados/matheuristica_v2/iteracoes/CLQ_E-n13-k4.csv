@@ -1,0 +1,1 @@
+iteracao,t,operador,kappa,clientes_livres,arestas_originais,arestas_estendidas,num_vars,num_constrs,tempo_construcao,tempo_solver,status_sub,gap_sub,sol_count,ub_antes,melhor_milp,melhor_sub,tempo_busca_local,ub_depois,melhorou,novas_solucoes,tamanho_pool

@@ -1,0 +1,3 @@
+metodo,instancia,porte,n,K,Q,num_vars,num_constrs,build_time,lp_bound,lp_gap,ub,lb,mip_gap,runtime,node_count,num_rotas,ub_pre_melhoria,status,bks,gap_bks,feasible_check,mensagem,timestamp,time_limit,threads,seed,solver_version,arquivo_log,arquivo_solucao
+F5,E-n13-k4,pequena,12,4,6000,78,63,0.004950399976223707,226.0,0.08502024291497975,247.0,247.0,0.0,0.07699990272521973,41.0,4,nan,OPTIMAL,247.0,0.0,True,ok,2026-10-27 01:19:12,120.0,0,0,13.0.3,logs_smoke\F5_E-n13-k4.log,resultados\rotas_smoke\F5_E-n13-k4.sol
+F1,E-n13-k4,pequena,12,4,6000,168,158,0.005876099690794945,226.0,0.08502024291497975,247.0,247.0,0.0,0.13100004196166992,219.0,4,nan,OPTIMAL,247.0,0.0,True,ok,2026-10-27 01:19:12,120.0,0,0,13.0.3,logs_smoke\F1_E-n13-k4.log,resultados\rotas_smoke\F1_E-n13-k4.sol

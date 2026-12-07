@@ -1,0 +1,1 @@
+{"assinatura": {"semente": 0, "tempo_inicial": 60.0, "tentativas_fj": 3, "busca_local_inicial": true, "bl_vizinhos": 20}, "tempo": 0.009813799988478422, "rotas": [[10, 8, 6, 4, 3, 1, 2, 7], [16, 12, 9, 5], [11, 13, 19, 21], [14, 17, 20, 18, 15]], "custo": 426.0}

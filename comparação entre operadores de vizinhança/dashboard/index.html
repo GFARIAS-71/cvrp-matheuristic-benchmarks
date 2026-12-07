@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Painel visual do benchmark CVRP — comparação FULL, CLQ, CAD, ROT.">
+  <title>CVRP · Resultados do benchmark</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="reader.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">F<span>3</span></div><div><b>CVRP Benchmark</b><small>Resultados experimentais</small></div></div>
+      <div class="sidebar-label">EXPLORAR</div>
+      <nav class="nav" aria-label="Seções do dashboard">
+        <button type="button" data-view="overview" class="nav-link active"><span class="nav-icon">▦</span> Resumo <span class="nav-arrow">›</span></button>
+        <button type="button" data-view="compare" class="nav-link"><span class="nav-icon">▤</span> Comparar métodos <span class="nav-arrow">›</span></button>
+        <button type="button" data-view="progress" class="nav-link"><span class="nav-icon">⌁</span> Evolução no tempo <span class="nav-arrow">›</span></button>
+        <button type="button" data-view="operators" class="nav-link"><span class="nav-icon">◇</span> Vizinhanças <span class="nav-arrow">›</span></button>
+        <button type="button" data-view="details" class="nav-link"><span class="nav-icon">☷</span> Dados e explicações <span class="nav-arrow">›</span></button>
+      </nav>
+      <div class="sidebar-footer"><span class="online-dot"></span> Dados locais · leitura direta<br><small>FULL · CLQ · CAD · ROT</small></div>
+    </aside>
+    <div class="main-col">
+      <header class="topbar">
+        <div class="topbar-title"><span class="wordmark">CVRP</span><span class="topbar-divider">/</span><span id="currentSection">Resumo</span></div>
+        <div class="top-actions"><span id="loadStatus" class="status-bubble">Carregando dados…</span><button class="button outline" type="button" id="refresh">↻ Atualizar dados</button></div>
+      </header>
+      <main class="main">
+        <div class="hero"><div><div class="eyebrow">ANÁLISE DE RESULTADOS · TWO-COMMODITY FLOW</div><h1>O que aconteceu no benchmark?</h1><p>Compare a solução exata (FULL) com três matheurísticas (CLQ, CAD e ROT) e veja a distância de cada resultado até o BKS.</p></div><div class="hero-meta"><span>⏱ 3.600 s por execução</span><span>⚑ Seed 42</span></div></div>
+        <div class="filters" aria-label="Filtros globais"><label for="instanceFilter">Instância</label><select id="instanceFilter"><option value="all">Todas as instâncias</option></select><div class="filter-label">Métodos</div><div id="methodFilters" class="method-filters"><label><input type="checkbox" value="FULL" checked> <i class="dot full"></i> FULL</label><label><input type="checkbox" value="CLQ" checked> <i class="dot clq"></i> CLQ</label><label><input type="checkbox" value="CAD" checked> <i class="dot cad"></i> CAD</label><label><input type="checkbox" value="ROT" checked> <i class="dot rot"></i> ROT</label></div><button class="text-button" type="button" id="clearFilters">Limpar filtros</button></div>
+        <div id="errorBox" class="alert error" hidden></div>
+        <section data-panel="overview" class="panel-view active">
+          <div class="section-title"><div><h2>Resultados em um olhar</h2><p>Indicadores calculados diretamente das execuções encontradas.</p></div><span class="small-chip" id="overviewScope">Todas as instâncias</span></div>
+          <div class="kpis" id="kpis"></div>
+          <div class="finding" id="finding"></div>
+          <div class="two-col"><section class="card"><div class="card-heading"><div><h3>Quão perto cada método chegou do BKS?</h3><p>Desvio percentual, por instância. <b>Menor é melhor</b>; 0% significa alcançar o BKS.</p></div></div><div id="gapByInstance" class="card-content"></div><div class="card-foot">As barras mostram apenas soluções viáveis; ausência de barra significa que não foi registrada uma solução.</div></section><section class="card"><div class="card-heading"><div><h3>Quem ficou mais próximo do BKS?</h3><p>Melhor método encontrado em cada instância.</p></div></div><div class="card-content" id="winners"></div></section></div>
+          <section class="card"><div class="card-heading"><div><h3>Tabela-resumo da bateria</h3><p>Custo final encontrado por método e custo de referência (BKS) para cada instância.</p></div></div><div class="scroll-table" id="summaryTable"></div><div class="card-foot">— = sem solução viável registrada; os custos são comparáveis dentro da mesma instância.</div></section>
+        </section>
+        <section data-panel="compare" class="panel-view">
+          <div class="section-title"><div><h2>Comparação dos métodos</h2><p>Veja desempenho, disponibilidade de soluções e resultados por instância.</p></div></div>
+          <div class="two-col"><section class="card"><div class="card-heading"><div><h3>Desvio médio em relação ao BKS</h3><p>Média das instâncias com solução viável. <b>Menor é melhor.</b></p></div></div><div id="averageGap" class="card-content"></div></section><section class="card"><div class="card-heading"><div><h3>Em quantas instâncias houve solução?</h3><p>Quantidade de execuções com custo viável registrado.</p></div></div><div id="successChart" class="card-content"></div></section></div>
+          <section class="card"><div class="card-heading"><div><h3>Detalhe da comparação</h3><p>Diferença percentual para o BKS por instância e método. Valores negativos significariam um novo melhor custo.</p></div></div><div id="compareTable" class="scroll-table"></div></section>
+          <div class="explain"><b>Como interpretar:</b> o desvio médio considera somente as execuções viáveis e pode ser enganoso quando um método falha em algumas instâncias. Consulte também o gráfico de soluções encontradas. Os dados usam uma única seed; não permitem inferência de superioridade estatística.</div>
+        </section>
+        <section data-panel="progress" class="panel-view">
+          <div class="section-title"><div><h2>Como as soluções melhoraram?</h2><p>Acompanhe o melhor custo conhecido ao longo da execução de cada método.</p></div><label class="focus-picker">Instância em foco <select id="progressInstance"></select></label></div>
+          <section class="card"><div class="card-heading"><div><h3>Desvio ao BKS ao longo do tempo</h3><p>Uma curva descendo significa melhoria. A linha em 0% representa o BKS.</p></div></div><div id="progressGraph" class="chart-box"></div><div id="progressLegend" class="legend"></div><div class="card-foot">O gráfico representa o melhor custo viável registrado até cada momento (best-so-far). Não interpolamos melhorias inexistentes.</div></section>
+          <section class="card"><div class="card-heading"><div><h3>Resumo da evolução</h3><p>Quando cada método encontrou seu melhor resultado final.</p></div></div><div class="scroll-table" id="progressTable"></div></section>
+        </section>
+        <section data-panel="operators" class="panel-view">
+          <div class="section-title"><div><h2>O que aconteceu com as vizinhanças?</h2><p>Explore a adaptação de κ e o desempenho das iterações de CLQ, CAD e ROT.</p></div><label class="focus-picker">Instância em foco <select id="operatorInstance"></select></label></div>
+          <div class="operator-tabs" id="operatorTabs"><button type="button" data-operator="CLQ" class="selected">CLQ · Clique</button><button type="button" data-operator="CAD">CAD · Cadeias</button><button type="button" data-operator="ROT">ROT · Rotas</button></div>
+          <section class="card"><div class="card-heading"><div><h3>Adaptação do tamanho da vizinhança (κ)</h3><p id="kappaHelp">Em CLQ e CAD, κ corresponde a clientes livres; em ROT, corresponde a rotas selecionadas.</p></div></div><div class="chart-box" id="kappaGraph"></div><div class="card-foot">κ é ajustado pelo gap do subproblema, não diretamente pela melhoria no custo final.</div></section>
+          <div class="three-col" id="operatorMetrics"></div>
+          <section class="card"><div class="card-heading"><div><h3>Comparação dos operadores nesta instância</h3><p>Quantidade de iterações, melhorias e tempo médio de otimização dos subproblemas.</p></div></div><div class="scroll-table" id="operatorTable"></div></section>
+        </section>
+        <section data-panel="details" class="panel-view">
+          <div class="section-title"><div><h2>Dados e explicações</h2><p>Lista completa das execuções e significado das métricas usadas.</p></div><button class="button outline" id="exportCsv" type="button">↓ Exportar tabela CSV</button></div>
+          <section class="card"><div class="card-heading"><div><h3>Execuções registradas</h3><p>Clique em uma linha para ver o resultado e os tempos detalhados.</p></div><div><input id="searchRun" class="search-input" type="search" placeholder="Buscar instância ou método"></div></div><div id="runTable" class="scroll-table"></div></section>
+          <div class="two-col"><section class="card glossary"><div class="card-heading"><h3>O que significam os indicadores?</h3></div><dl><dt>BKS (Best Known Solution)</dt><dd>Melhor custo de referência disponível para a instância. Não equivale necessariamente ao ótimo global.</dd><dt>Desvio ao BKS (%)</dt><dd>100 × (custo encontrado − BKS) / BKS. <b>0%</b> alcança o BKS; valor <b>positivo</b> indica custo maior; <b>negativo</b> indica superação.</dd><dt>MIP gap</dt><dd>Indicador do solver entre limite e solução de um modelo. Não é o desvio ao BKS; o gap de um subproblema restrito não prova otimalidade global.</dd><dt>Sem solução</dt><dd>O método não registrou uma rota viável no tempo disponível; isso não prova inviabilidade do CVRP.</dd></dl></section><section class="card glossary"><div class="card-heading"><h3>Como o dashboard funciona?</h3></div><div class="card-content"><p>Lê diretamente os arquivos de <code>resultados_f3_reinicio/real/</code>, ao lado da pasta <code>dashboard/</code>.</p><p>No terminal aberto na <b>raiz do projeto</b>, execute:</p><pre>python -m http.server 8000</pre><p>Depois abra <b>http://localhost:8000/dashboard/</b>.</p><p>O botão Atualizar relê os arquivos imediatamente. Há também atualização automática a cada 30 segundos enquanto a aba está visível.</p><p>Não requer CDN, frameworks, conversão para JSON, nem servidor Python personalizado.</p><div id="metadata" class="metadata"></div></div></section></div>
+        </section>
+        <footer>CVRP Benchmark · F3 / Two-Commodity Flow · Dados lidos de <code>resultados_f3_reinicio/real/</code></footer>
+      </main>
+    </div>
+  </div>
+  <dialog id="runDialog" class="details-dialog"><div class="dialog-head"><div><small>DETALHE DA EXECUÇÃO</small><h2 id="dialogTitle">Execução</h2></div><button type="button" id="closeDialog" aria-label="Fechar janela">✕</button></div><div id="dialogBody"></div></dialog>
+  <div id="tooltip" class="tooltip" hidden></div>
+</body>
+</html>

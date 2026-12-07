@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CVRP — métricas por execução</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hammer.js/2.0.8/hammer.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-zoom/2.0.1/chartjs-plugin-zoom.min.js"></script>
+</head>
+<body>
+
+<aside class="painel">
+  <div class="painel-topo">
+    <h1>CVRP<br>métricas por execução</h1>
+    <p class="fonte" id="fonte-dados">carregando…</p>
+    <p class="fonte" id="fonte-logs">logs: carregando…</p>
+  </div>
+
+  <nav class="indice" aria-label="Seções">
+    <a href="#metricas">Métricas</a>
+    <a href="#tamanho">Variáveis e restrições</a>
+    <a href="#tempo">Tempo de execução</a>
+    <a href="#gap">Gap</a>
+    <a href="#limitantes">Lower e upper bound</a>
+    <a href="#comparacao">Comparação por métrica</a>
+    <a href="#tabela">Todas as execuções</a>
+    <span class="grupo">Logs do Gurobi</span>
+    <a href="#logs-limitantes">UB e LB finais</a>
+    <a href="#logs-evolucao">Evolução de UB e LB</a>
+    <a href="#logs-resumo">Resumo dos logs</a>
+  </nav>
+
+  <section class="filtros" aria-label="Filtros">
+    <h2>Métodos</h2>
+    <div id="filtro-metodos" class="chips"></div>
+    <h2>Portes</h2>
+    <div id="filtro-portes" class="chips"></div>
+    <p class="dica">Clique num chip para ocultar ou mostrar a série em todos os gráficos e tabelas.</p>
+  </section>
+
+  <section class="carregar">
+    <label class="botao-arquivo">
+      Abrir outro CSV
+      <input type="file" id="arquivo-csv" accept=".csv">
+    </label>
+    <label class="botao-arquivo">
+      Abrir pasta de logs
+      <input type="file" id="pasta-logs" webkitdirectory directory multiple>
+    </label>
+  </section>
+</aside>
+
+<main class="conteudo">
+
+  <div id="aviso" class="aviso" hidden></div>
+
+  <section id="metricas" class="secao">
+    <div class="cabecalho">
+      <h2>O que é registrado em cada execução</h2>
+      <p>Uma execução é um par (método, instância), isto é, uma linha do <code>resultados.csv</code>.</p>
+    </div>
+    <dl class="definicoes">
+      <div><dt>Variáveis (colunas)</dt><dd><code>NumVars</code> do modelo construído. Só exatos. Em modelo não construído, aparece a estimativa da guarda de memória, marcada com ~.</dd></div>
+      <div><dt>Restrições (linhas)</dt><dd><code>NumConstrs</code>. Só exatos. Em F5, soma as restrições iniciais e as lazy constraints adicionadas.</dd></div>
+      <div><dt>Tempo de execução</dt><dd>Construção do modelo + <code>Runtime</code> do Gurobi (mesmo orçamento de <code>TIME_LIMIT</code>). Nas heurísticas, o tempo total da heurística.</dd></div>
+      <div><dt>Lower bound (best bound)</dt><dd><code>ObjBound</code> do Gurobi ao fim da otimização. Só exatos.</dd></div>
+      <div><dt>Upper bound (incumbente)</dt><dd><code>ObjVal</code>, o custo da melhor solução encontrada. Nas heurísticas, o custo da solução.</dd></div>
+      <div><dt>Gap</dt><dd><code>MIPGap</code> = |ub − lb| / |ub|. Zero quando a otimalidade foi provada. Só exatos.</dd></div>
+    </dl>
+  </section>
+
+  <section id="tamanho" class="secao">
+    <div class="cabecalho">
+      <h2>Variáveis (colunas) e restrições (linhas)</h2>
+      <p>Formulações exatas, eixos log-log. Cruz: estimativa de variáveis de um modelo que não foi construído.</p>
+    </div>
+    <div class="grade duas">
+      <div class="grafico"><canvas id="g-num-vars"></canvas></div>
+      <div class="grafico"><canvas id="g-num-constrs"></canvas></div>
+    </div>
+  </section>
+
+  <section id="tempo" class="secao">
+    <div class="cabecalho">
+      <h2>Tempo de execução</h2>
+      <p>Todos os métodos, eixos em log. Marcador vazio: execução exata encerrada sem provar otimalidade. Cruz no topo: modelo não construído.</p>
+    </div>
+    <div class="grafico grande"><canvas id="g-tempo"></canvas></div>
+  </section>
+
+  <section id="gap" class="secao">
+    <div class="cabecalho">
+      <h2>Gap final</h2>
+      <p>Formulações exatas. Execuções sem solução incumbente não têm gap e ficam fora do gráfico.</p>
+    </div>
+    <div class="grafico"><canvas id="g-gap"></canvas></div>
+  </section>
+
+  <section id="limitantes" class="secao">
+    <div class="cabecalho">
+      <h2>Lower bound e upper bound por instância</h2>
+      <p>Para cada método, o traço é o lower bound (best bound) e o marcador é o upper bound (incumbente); a barra entre eles é o gap. Heurísticas têm só upper bound.</p>
+    </div>
+    <div class="seletor">
+      <label for="sel-instancia">Instância</label>
+      <select id="sel-instancia"></select>
+      <span id="info-instancia" class="info"></span>
+    </div>
+    <div class="grafico grande"><canvas id="g-limitantes"></canvas></div>
+    <div class="tabela-rolagem"><table id="tabela-instancia" class="tabela"></table></div>
+    <p class="legenda-tabela">Destaque: melhor valor da coluna nesta instância (menor; no lower bound, maior).</p>
+  </section>
+
+  <section id="comparacao" class="secao">
+    <div class="cabecalho">
+      <h2>Comparação por métrica</h2>
+      <p>Uma métrica por vez, instâncias nas linhas e métodos nas colunas.</p>
+    </div>
+    <div class="seletor">
+      <label for="sel-metrica">Métrica</label>
+      <select id="sel-metrica">
+        <option value="num_vars">Variáveis (colunas)</option>
+        <option value="num_constrs">Restrições (linhas)</option>
+        <option value="tempo">Tempo de execução</option>
+        <option value="lb">Lower bound (best bound)</option>
+        <option value="ub" selected>Upper bound (incumbente)</option>
+        <option value="gap">Gap</option>
+      </select>
+      <span id="nota-comparacao" class="info"></span>
+    </div>
+    <div class="tabela-rolagem"><table id="tabela-comparacao" class="tabela"></table></div>
+    <p class="legenda-tabela">Destaque: melhor valor da linha (menor; no lower bound, maior). <em>Itálico</em>: execução exata encerrada sem provar otimalidade. ~: estimativa de modelo não construído. NB: não construído.</p>
+  </section>
+
+  <section id="tabela" class="secao">
+    <div class="cabecalho">
+      <h2>Todas as execuções</h2>
+      <p>Clique no cabeçalho de uma coluna para ordenar. Os filtros do painel também se aplicam aqui.</p>
+    </div>
+    <div class="tabela-rolagem"><table id="tabela-completa" class="tabela"></table></div>
+  </section>
+
+  <section id="logs-limitantes" class="secao">
+    <div class="cabecalho">
+      <h2>Upper bound e lower bound finais de cada execução</h2>
+      <p>Lidos do fim de cada log do Gurobi. Só F1–F5 geram log; as heurísticas não aparecem aqui. Cada grupo do eixo x é uma instância (em ordem de n), e cada barra é uma formulação.</p>
+    </div>
+    <div class="seletor">
+      <label for="sel-escala-limitantes">Escala</label>
+      <select id="sel-escala-limitantes">
+        <option value="relativa" selected>Relativa ao melhor upper bound da instância</option>
+        <option value="absoluta">Absoluta (custo, eixo log)</option>
+      </select>
+      <span class="chave" aria-hidden="true">
+        <span><i class="chave-ub"></i>upper bound (incumbente)</span>
+        <span><i class="chave-lb"></i>lower bound (best bound)</span>
+        <span><i class="chave-gap"></i>gap entre os dois</span>
+      </span>
+    </div>
+    <div class="grafico grande rolavel"><div class="largura" id="largura-logs-limitantes"><canvas id="g-logs-limitantes"></canvas></div></div>
+    <p class="legenda-tabela">Barra reduzida a um traço com círculo: otimalidade provada (UB = LB). Só traço, sem círculo: nenhuma solução viável encontrada. Barra ausente: o log não chegou ao <code>optimize()</code>. Passe o mouse sobre um grupo para ver os valores absolutos.</p>
+  </section>
+
+  <section id="logs-evolucao" class="secao">
+    <div class="cabecalho">
+      <h2>Evolução do upper bound e do lower bound ao longo da execução</h2>
+      <p>Cada linha de progresso do log vira um ponto. O tempo conta a partir do início do <code>optimize()</code> e não inclui a construção do modelo. Arraste sobre o gráfico para ampliar uma região; duplo clique restaura.</p>
+    </div>
+    <div class="seletor">
+      <label for="sel-log-instancia">Instância</label>
+      <select id="sel-log-instancia"></select>
+      <label for="sel-log-metodo">Formulação</label>
+      <select id="sel-log-metodo"></select>
+      <label for="sel-log-tempo">Tempo</label>
+      <select id="sel-log-tempo">
+        <option value="linear" selected>Linear</option>
+        <option value="log">Log</option>
+      </select>
+      <button type="button" id="btn-restaurar-zoom" class="botao">Restaurar zoom</button>
+    </div>
+    <p id="info-log" class="info-log"></p>
+    <div class="grafico grande"><canvas id="g-logs-evolucao"></canvas></div>
+    <h3 class="subtitulo">Trajetória</h3>
+    <div class="tabela-rolagem alta"><table id="tabela-trajetoria" class="tabela"></table></div>
+    <p class="legenda-tabela">Só as linhas do log em que o upper bound ou o lower bound mudou, mais a relaxação da raiz e o fechamento. Em negrito, o valor que mudou naquela linha.</p>
+  </section>
+
+  <section id="logs-resumo" class="secao">
+    <div class="cabecalho">
+      <h2>Resumo dos logs</h2>
+      <p>Uma linha por execução exata. Clique no cabeçalho de uma coluna para ordenar.</p>
+    </div>
+    <div class="tabela-rolagem"><table id="tabela-logs" class="tabela"></table></div>
+    <p class="legenda-tabela">LB da raiz: relaxação linear do nó raiz. Tempo até o UB final: quando a incumbente final foi encontrada. Incumbentes: quantas vezes o upper bound melhorou.</p>
+  </section>
+
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
