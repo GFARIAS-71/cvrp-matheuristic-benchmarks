@@ -1,0 +1,71 @@
+% artigo.tex -- escrito a partir de template.tex (LLNCS, versão 2.25).
+% Conteúdo em seções/*.tex; referências em references.bib; figuras geradas por
+% scripts/gerar_figuras.py a partir dos dados do repositório.
+%
+\documentclass[runningheads]{llncs}
+%
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+%
+\usepackage{newtxtext}       %
+\usepackage[varvw]{newtxmath}       % selects Times Roman as basic font
+%
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\renewcommand\UrlFont{\color{blue}\rmfamily}
+\urlstyle{rm}
+%
+% Termos que o llncs.cls não traduz para o português.
+\addto\captionsbrazil{%
+  \renewcommand\keywordname{{\bfseries Palavras-chave:}}%
+  \renewcommand\ackname{Agradecimentos.}%
+  \renewcommand\discintname{Declaração de interesses.}%
+  \renewcommand\proofname{Prova}%
+}
+\floatname{algorithm}{Algoritmo}
+\algrenewcommand\algorithmicrequire{\textbf{Entrada:}}
+\algrenewcommand\algorithmicensure{\textbf{Saída:}}
+\renewcommand{\tablename}{Tabela}
+%
+\graphicspath{{figuras/}}
+\raggedbottom % evita espaços verticais esticados entre parágrafos
+%
+\begin{document}
+%
+\title{Formulações exatas e operadores de vizinhança em uma matheurística baseada em restrição de arestas para o Problema de Roteamento de Veículos Capacitado}
+%
+\titlerunning{Formulações e matheurística para o CVRP}
+%
+\author{Guilherme de Farias Loureiro\inst{1} \and
+Napoleão Vieira Nepomuceno\inst{1}}
+%
+\authorrunning{G. F. Loureiro e N. V. Nepomuceno}
+%
+\institute{Universidade de Fortaleza (Unifor), Fortaleza, CE, Brasil}
+%
+\maketitle              % typeset the header of the contribution
+%
+\begin{abstract}
+\input{seções/resumo}
+\end{abstract}
+%
+\input{seções/introducao}
+\input{seções/literatura}
+\input{seções/metodologia}
+\input{seções/resultados}
+\input{seções/limitacoes}
+%
+% ---- Bibliografia ----
+%
+\bibliographystyle{splncs04}
+\bibliography{references}
+%
+\end{document}

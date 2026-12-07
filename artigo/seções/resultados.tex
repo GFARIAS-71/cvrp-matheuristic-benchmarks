@@ -1,0 +1,159 @@
+\section{Resultados e conclusões}\label{sec:resultados}
+
+Esta seção apresenta os resultados dos dois estudos, organizados pelas perguntas de pesquisa: o Estudo~1 responde à PP1, e o Estudo~2, à PP2 e à PP3. A PP3 também é examinada nas instâncias do Estudo~1. Todas as tabelas e figuras foram geradas diretamente dos arquivos de resultados e dos registros do Gurobi versionados no repositório do projeto.
+
+\subsection{Estudo 1: qual formulação usar na matheurística? (PP1)}\label{sec:res-formulacoes}
+
+A Tabela~\ref{tab:formulacoes} mostra, para cada instância e método, o custo da melhor solução encontrada (limitante superior, ub). O asterisco indica ótimo provado e o número entre parênteses é o gap de otimalidade final, em porcentagem, quando o limite de uma hora foi atingido.
+
+\begin{table}[t]
+\centering
+\caption{Melhor solução encontrada por método em até 3.600~s. $^*$: ótimo provado; (g): gap final em \% ao atingir o limite de tempo; s.s.: sem solução viável; mem.: falta de memória; n.c.: modelo não construído (mais de 5 milhões de variáveis); inv.: a heurística não chegou a $K$ rotas.}\label{tab:formulacoes}
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lrrlllllrr@{}}
+\toprule
+Instância & $n$ & BKS & F1 & F2 & F3 & F4 & F5 & F6 & F7 \\
+\midrule
+E-n13-k4   &  12 &   247 & 247$^*$ & 247$^*$ & 247$^*$ & 247$^*$ & 247$^*$ & 275 & 275 \\
+E-n22-k4   &  21 &   375 & 375$^*$ & 375$^*$ & 375$^*$ & 375$^*$ & 375$^*$ & 387 & 387 \\
+E-n33-k4   &  32 &   835 & 842 (16,4) & 835$^*$ & 835$^*$ & 1.185 (100) & 835$^*$ & 841 & 841 \\
+E-n51-k5   &  50 &   521 & 521 (8,1) & 521$^*$ & 521$^*$ & 1.436 (100) & s.s. & 587 & 580 \\
+E-n76-k7   &  75 &   682 & 685 (12,7) & 685 (2,9) & 689 (2,6) & 2.170 (100) & s.s. & 730 & 723 \\
+E-n101-k8  & 100 &   815 & 826 (13,9) & 818 (2,6) & 819 (2,3) & 2.501 (100) & s.s. & 878 & 865 \\
+M-n121-k7  & 120 & 1.034 & 1.048 (54,7) & 1.043 (5,6) & 1.034 (4,5) & mem. & s.s. & 1.067 & 1.040 \\
+M-n151-k12 & 150 & 1.015 & 1.070 (22,9) & 1.051 (7,5) & 1.153 (15,4) & n.c. & s.s. & 1.106 & 1.106 \\
+M-n200-k16 & 199 & 1.274 & s.s. & s.s. & s.s. & n.c. & s.s. & inv. & inv. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Escalabilidade.} Nenhuma formulação provou a otimalidade além de 50 clientes. A F1 provou o ótimo apenas até 21 clientes e, a partir daí, terminou com gaps entre 8\% e 55\%. A F2 e a F3 resolveram até E-n51-k5, mas a F3 foi mais rápida: 40,4~s contra 41,8~s em E-n33-k4 e 86,7~s contra 327,7~s em E-n51-k5. A F5 provou o ótimo de E-n33-k4, mas em 2.411~s, e não encontrou nenhuma solução viável a partir de 50 clientes: sem cortes em soluções fracionárias, a relaxação do nó raiz contém apenas as restrições de grau, e o solver não chega a soluções inteiras que satisfaçam a capacidade. A F4, embora seja a mais forte no papel, pagou pelo seu tamanho cúbico: levou 946~s para resolver E-n22-k4, não concluiu a relaxação do nó raiz a partir de 32 clientes (daí o gap de 100\%), esgotou a memória em M-n121-k7 e não foi construída nas duas maiores instâncias. A Fig.~\ref{fig:tamanho} mostra esse crescimento, e a Fig.~\ref{fig:tempo-gap} mostra o tempo e o gap final de cada formulação.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{tamanho_modelos.pdf}
+\Description{Dois gráficos em escala logarítmica do número de variáveis e de restrições em função do número de clientes para as formulações F1 a F5.}
+\caption{Número de variáveis e de restrições dos modelos em função de $n$ (escalas logarítmicas). Para a F5, as restrições incluem os cortes adicionados durante a resolução.}\label{fig:tamanho}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{tempo_gap.pdf}
+\Description{À esquerda, o tempo de otimização de cada formulação em função do número de clientes; à direita, o gap final.}
+\caption{Tempo de otimização (esquerda; marcador cheio: ótimo provado; vazio: limite de 3.600~s, linha tracejada) e gap de otimalidade final (direita) das formulações exatas. Execuções sem solução viável não têm gap e não aparecem no gráfico da direita.}\label{fig:tempo-gap}
+\end{figure}
+
+\paragraph{Força das relaxações.} A Tabela~\ref{tab:relaxacao} mostra o valor da relaxação linear no nó raiz. A hierarquia observada, F4 $>$ F3 $>$ F2 $>$ F1 $=$ F5, é consistente com a teoria quanto aos extremos: a F4 é a mais forte e a F1, a mais fraca. A F5 coincide com a F1 porque, no nó raiz, nenhuma RCC está no modelo. Já a vantagem da F3 sobre a F2 (por exemplo, 499,4 contra 483,6 em E-n51-k5) contraria o resultado de Letchford e Salazar-González~\cite{letchford2006}, segundo o qual as duas formulações têm a mesma relaxação. A diferença pode ser atribuída aos limites reforçados~\eqref{eq:f3-limites} da implementação da F3 e ao pré-processamento do Gurobi, já que os valores são os do modelo pré-processado. Em todas as instâncias, a relaxação da F3 ficou entre 3,1\% e 8,5\% abaixo da BKS, enquanto a da F1 ficou entre 8,5\% e 56,7\%.
+
+\begin{table}[t]
+\centering
+\caption{Relaxação linear no nó raiz, lida do registro do Gurobi. --: a relaxação não foi concluída dentro do limite de tempo ou o modelo não foi construído.}\label{tab:relaxacao}
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Instância & BKS & F1 & F2 & F3 & F4 & F5 \\
+\midrule
+E-n13-k4   &   247 &   226,0 &   238,3 &   239,3 & 240,8 &   226,0 \\
+E-n22-k4   &   375 &   308,5 &   330,6 &   350,0 & 359,7 &   308,5 \\
+E-n33-k4   &   835 &   642,0 &   772,2 &   784,4 & -- &   643,5 \\
+E-n51-k5   &   521 &   454,0 &   483,6 &   499,4 & -- &   454,0 \\
+E-n76-k7   &   682 &   585,0 &   612,3 &   644,3 & -- &   585,0 \\
+E-n101-k8  &   815 &   698,0 &   744,1 &   768,9 & -- &   698,0 \\
+M-n121-k7  & 1.034 &   447,5 &   939,4 &   957,0 & -- &   447,5 \\
+M-n151-k12 & 1.015 &   812,5 &   892,4 &   948,4 & -- &   812,5 \\
+M-n200-k16 & 1.274 &   915,0 & 1.118,5 & 1.165,9 & -- &   915,0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Evolução dos limitantes.} A Fig.~\ref{fig:evolucao} mostra, a partir dos registros do Gurobi, como o melhor limitante superior (ub) e o limitante inferior (lb) evoluíram nas formulações F1, F2 e F3 em duas instâncias que nenhuma delas resolveu. Em E-n76-k7, a F2 e a F3 encontram soluções boas em poucos segundos, mas o lb avança devagar e o gap final fica em torno de 3\%. A F1 chega a uma solução de qualidade semelhante, mas seu lb fica perto de 600, cerca de 12\% abaixo da BKS. Em M-n121-k7, a F3 demora mais que as outras para encontrar a primeira solução viável (cerca de 200~s, contra 1~s da F1 e 24~s da F2), mas essa primeira solução já custa 1.119, muito abaixo das iniciais da F1 (2.232) e da F2 (7.110). A F3 é a única a alcançar a BKS (1.034), por volta de 1.740~s. O lb da F1 nessa instância fica abaixo de 480 e não aparece no gráfico.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{evolucao_limitantes.pdf}
+\Description{Curvas em degrau dos limitantes superior e inferior ao longo do tempo para F1, F2 e F3 nas instâncias E-n76-k7 e M-n121-k7.}
+\caption{Evolução do limitante superior (linha cheia) e do limitante inferior (linha pontilhada) de F1, F2 e F3 ao longo do tempo (escala logarítmica). A linha tracejada indica a BKS.}\label{fig:evolucao}
+\end{figure}
+
+\paragraph{Exatos e heurísticas.} A heurística de Clarke e Wright com ajuste para $K$ rotas (F6) produziu soluções de 0,7\% a 12,7\% acima da BKS em menos de 0,1~s. A busca local intrarrota (F7) melhorou a solução em apenas quatro das oito instâncias em que a F6 teve sucesso, com o maior ganho em M-n121-k7 (de 3,2\% para 0,6\% acima da BKS). Em M-n200-k16, a heurística gerou 17 rotas e não conseguiu reduzi-las a $K=16$ sem violar a capacidade. Entre 75 e 150 clientes, a melhor solução entre F2 e F3 com uma hora de execução foi sempre melhor que a da F7, mas nem sempre a mesma formulação venceu: a F2 perdeu para a F7 em M-n121-k7 e a F3 perdeu para ela em M-n151-k12. Além disso, a diferença de custo foi pequena diante da diferença de tempo, que é de cinco ordens de grandeza. Por fim, nenhuma formulação encontrou sequer uma solução viável para M-n200-k16 dentro de uma hora. Por isso, as instâncias da família X previstas inicialmente (com 300 a 500 clientes) não foram executadas neste estudo.
+
+\paragraph{Alcance da BKS (PP3).} Nas instâncias do Estudo~1, a BKS foi alcançada com prova de otimalidade até 50 clientes (pela F2 e pela F3; pela F1 e pela F4 até 21 clientes e pela F5 até 32). Acima disso, só foi alcançada uma vez, pela F3 em M-n121-k7, sem prova de otimalidade. Nenhuma execução superou a BKS, o que era esperado, já que essas instâncias clássicas têm soluções ótimas conhecidas.
+
+\paragraph{Resposta à PP1.} Formulações compactas resolvidas diretamente pelo solver são uma opção viável apenas para instâncias pequenas, de até cerca de 50 clientes. Para uma abordagem matheurística, que resolve repetidamente subproblemas de algumas dezenas de clientes livres em poucos segundos, a formulação deve combinar uma relaxação forte com um modelo compacto. A F3 ofereceu o melhor equilíbrio entre esses dois requisitos e foi escolhida como base da matheurística (Seção~\ref{sec:escolha}).
+
+\subsection{Estudo 2: impacto do operador e alcance da BKS (PP2 e PP3)}\label{sec:res-operadores}
+
+A Tabela~\ref{tab:operadores} resume os resultados nas três instâncias da família X. A FULL não encontrou nenhuma solução viável em uma hora em nenhuma delas; o único resultado útil da execução é o limitante inferior, que ficou de 3,4\% a 7,5\% abaixo da BKS. As três matheurísticas, por sua vez, partiram de uma solução Fisher--Jaikumar de 6,5\% a 8,4\% acima da BKS e terminaram entre 1,2\% e 5,7\% acima dela. Nenhum método atingiu ou superou a BKS.
+
+\begin{table}[t]
+\centering
+\caption{Resultados do estudo de operadores (3.600~s por execução, semente 42). FJ: solução inicial após a busca local; FULL: limitante inferior da F3 completa (nenhuma solução viável encontrada). Entre parênteses: desvio em \% em relação à BKS. Em negrito, o melhor resultado por instância.}\label{tab:operadores}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Instância & BKS & FJ & FULL (lb) & CLQ & CAD & ROT \\
+\midrule
+X-n280-k17 & 33.503 & 36.316 (8,40) & 30.982 & 35.235 (5,17) & \textbf{34.283 (2,33)} & 34.520 (3,04) \\
+X-n303-k21 & 21.736 & 23.535 (8,28) & 20.319 & 22.393 (3,02) & 22.066 (1,52) & \textbf{21.995 (1,19)} \\
+X-n401-k29 & 66.154 & 70.462 (6,51) & 63.909 & 68.693 (3,84) & \textbf{68.087 (2,92)} & 69.915 (5,69) \\
+\midrule
+Média & & (7,73) & & (4,01) & \textbf{(2,26)} & (3,30) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Comparação dos operadores (PP2).} O operador CAD teve o menor desvio médio (2,26\%) e foi o melhor em duas das três instâncias. O ROT foi o melhor em X-n303-k21 (1,19\%), mas o pior em X-n401-k29 (5,69\%), o que o torna o operador de desempenho mais irregular. O CLQ ficou em posição intermediária ou pior em todas as instâncias, com desvio médio de 4,01\%. A Fig.~\ref{fig:convergencia} mostra a evolução do desvio ao longo do tempo. Os três operadores reduzem rapidamente o desvio nos primeiros minutos; a partir daí, o CAD continua melhorando até o fim do orçamento, enquanto o ROT tende a estagnar (em X-n401-k29, sua última melhoria ocorreu aos 287~s).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{convergencia_operadores.pdf}
+\Description{Curvas em degrau do desvio em relação à BKS ao longo do tempo para os operadores CLQ, CAD e ROT em três instâncias.}
+\caption{Desvio da melhor solução em relação à BKS ao longo do tempo ativo, para cada operador e instância.}\label{fig:convergencia}
+\end{figure}
+
+\paragraph{Dinâmica da busca.} A Tabela~\ref{tab:iteracoes} e a Fig.~\ref{fig:kappa} ajudam a explicar essas diferenças. Em todos os casos, entre 66\% e 99\% dos subproblemas pararam no limite de 30~s sem provar a otimalidade, o que mostra que a F3 restrita já é difícil para o solver com algumas dezenas de clientes livres. No CLQ e no CAD, o mecanismo adaptativo funcionou como esperado: $\kappa$ cresceu rapidamente e depois oscilou, aproximadamente, entre 15 e 35 clientes no CLQ e entre 35 e 48 no CAD, em torno do tamanho que o solver consegue resolver em 30~s. O CAD sustenta vizinhanças maiores que o CLQ porque cadeias de clientes consecutivos geram subgrafos menores: em média, cerca de 1.200 arestas no CAD contra 2.000 a 3.000 no CLQ. No ROT, $\kappa$ ficou entre 2 e 4 rotas. Mesmo com $\kappa=2$, liberar duas rotas inteiras significa liberar de 32 a 42 clientes em média, e o subproblema raramente é resolvido até a otimalidade (99\% dos subproblemas atingiram o limite em X-n401-k29, com apenas quatro melhorias). Como $\kappa$ não pode ser reduzido abaixo de duas rotas, o operador perde a capacidade de se adaptar ao solver.
+
+\paragraph{Alcance da BKS (PP3).} Nenhuma das nove execuções das matheurísticas alcançou ou superou a BKS, e a FULL não produziu solução. A execução mais próxima foi a do ROT em X-n303-k21, que terminou a 259 unidades de custo (1,19\%) da BKS. As curvas da Fig.~\ref{fig:convergencia} ainda descem no fim do orçamento em várias execuções, principalmente com o CAD, o que sugere que mais tempo reduziria o desvio. No entanto, a distância restante, de 1,2\% a 5,7\%, é grande diante das melhorias obtidas na segunda metade do orçamento, que foram de no máximo 0,92 ponto percentual em qualquer execução, e as BKS da família X foram obtidas por métodos do estado da arte com grande esforço computacional~\cite{uchoa2017}.
+
+\begin{table}[t]
+\centering
+\caption{Estatísticas das iterações das matheurísticas. Melh.: iterações que melhoraram $s^*$; \% lim.: subproblemas que atingiram o limite de 30~s; $|C|$: média de clientes livres; $|\bar E'|$: média de arestas do subproblema.}\label{tab:iteracoes}
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Instância & Oper. & Iterações & Melh. & \% lim. & $|C|$ & $|\bar E'|$ & $\kappa$ (mín.--máx.) \\
+\midrule
+X-n280-k17 & CLQ & 143 & 22 & 73 & 23,8 & 2.567 & 3--33 \\
+           & CAD & 146 & 38 & 66 & 36,2 & 1.227 & 3--48 \\
+           & ROT & 117 & 22 & 96 & 40,7 & 1.689 & 2--4 \\
+\midrule
+X-n303-k21 & CLQ & 126 & 34 & 86 & 26,3 & 3.012 & 3--35 \\
+           & CAD & 138 & 32 & 80 & 35,5 & 1.168 & 3--47 \\
+           & ROT & 127 & 22 & 83 & 42,0 & 1.377 & 2--4 \\
+\midrule
+X-n401-k29 & CLQ & 140 & 34 & 70 & 19,2 & 2.076 & 3--28 \\
+           & CAD & 130 & 41 & 82 & 32,3 & 1.231 & 3--44 \\
+           & ROT & 115 &  4 & 99 & 32,2 & 1.781 & 2--3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{kappa_operadores.pdf}
+\Description{Evolução do tamanho da vizinhança ao longo do tempo: em cima, CLQ e CAD em número de clientes; embaixo, ROT em número de rotas.}
+\caption{Evolução do tamanho da vizinhança $\kappa$ ao longo do tempo. Em cima, CLQ e CAD (clientes livres); embaixo, ROT (rotas livres).}\label{fig:kappa}
+\end{figure}
+
+\subsection{Conclusões}\label{sec:conclusoes}
+
+Este trabalho comparou formulações exatas para o CVRP e, a partir da mais eficiente delas, avaliou três operadores de vizinhança em uma matheurística de restrição de arestas. As respostas às perguntas de pesquisa da Seção~\ref{sec:introducao} são as seguintes.
+\begin{enumerate}[leftmargin=2.6em,labelsep=0.4em]
+\item[\textbf{PP1.}] \emph{Melhor formulação para a abordagem matheurística.} A F3 (duas mercadorias) teve o melhor equilíbrio entre força da relaxação e tamanho do modelo: foi a mais rápida a provar a otimalidade com 50 clientes, obteve os melhores limitantes inferiores entre 75 e 120 clientes e mantém $O(n^2)$ variáveis. As formulações compactas resolvidas diretamente pelo Gurobi provam a otimalidade apenas até cerca de 50 clientes e não encontram solução viável a partir de cerca de 200 clientes. A F4, mais forte, tornou-se inviável pelo crescimento cúbico. Usada como subproblema, a F3 transformou um modelo que não produz nenhuma solução em uma hora nas instâncias de 280 a 400 clientes em um método que termina entre 1,2\% e 5,7\% acima da BKS, reduzindo o desvio médio da solução inicial de 7,7\% para 2,3\% a 4,0\%, conforme o operador.
+\item[\textbf{PP2.}] \emph{Impacto do operador de vizinhança.} Sim, a escolha do operador alterou a qualidade das soluções. O CAD, baseado em cadeias de clientes consecutivos, teve o menor desvio médio (2,26\%) e foi o melhor em duas das três instâncias. O CLQ, que replica a ideia original do clique, gera subgrafos mais densos e, por isso, suporta vizinhanças menores (4,01\% de desvio médio). O ROT pode ser muito eficaz (melhor resultado em X-n303-k21, com 1,19\%), mas sua granularidade grossa, de rotas inteiras, impede que o tamanho da vizinhança se ajuste ao limite de tempo do subproblema (3,30\% de desvio médio). Como cada combinação foi executada com uma única semente, essas diferenças são descritivas (Seção~\ref{sec:limitacoes}).
+\item[\textbf{PP3.}] \emph{Alcance ou superação da BKS.} No estudo de formulações, a BKS foi alcançada com prova de otimalidade até 50 clientes e, sem prova, pela F3 em M-n121-k7. No estudo de operadores, nenhuma execução alcançou ou superou a BKS: o menor desvio foi de 1,19\% (ROT em X-n303-k21), e a F3 completa não encontrou solução viável.
+\end{enumerate}
